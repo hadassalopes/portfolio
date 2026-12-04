@@ -42,7 +42,7 @@ p{margin:0}
 
 /* ---------- Tabs ---------- */
 .tabs-bar{position:relative;z-index:30;background:rgba(247,246,242,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding:14px 0;scrollbar-width:thin}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:14px 0;scrollbar-width:thin;max-width:100%;min-width:0}
 .tab{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 16px;border-radius:14px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;text-align:left;transition:.15s}
 .tab small{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
 .tab span{font-size:15px;font-weight:600;white-space:nowrap}
@@ -71,7 +71,7 @@ main{padding:48px 0 72px}
 .result-num{display:block;font-size:22px;font-weight:700;color:var(--ink);margin-bottom:6px;letter-spacing:-.01em}
 
 /* ---------- Demo frame ---------- */
-.demo{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+.demo{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:visible}
 .demo-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:18px 24px;border-bottom:1px solid var(--line);background:#fbfbf9}
 .demo-top h3{font-size:18px;font-weight:700}
 .fict{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:var(--amber-soft);color:#7a4f0e;font-size:13px;font-weight:600;border:1px solid #f0dcb2}
@@ -105,6 +105,20 @@ main{padding:48px 0 72px}
 .menu-pop button{display:flex;width:100%;gap:10px;align-items:center;padding:9px 16px;border:0;background:transparent;text-align:left;font-size:14px;color:#202124;cursor:pointer}
 .menu-pop button:hover{background:#f1f3f4}
 .menu-pop .sep{height:1px;background:#e8eaed;margin:6px 0}
+.dica{position:absolute;z-index:80;max-width:280px;width:max-content;background:#1d2623;color:#fff;padding:8px 12px;border-radius:8px;font-size:13px;line-height:1.45;font-weight:500;box-shadow:0 8px 24px -8px rgba(0,0,0,.45);pointer-events:none;display:none;text-align:left;white-space:normal;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.m.custom{position:relative}
+.m.custom > .dica{top:calc(100% + 8px);left:0}
+.m.custom.dica-cima > .dica{top:auto;bottom:calc(100% + 8px)}
+.menu-pop{overflow:visible}
+.menu-pop button{position:relative}
+.menu-pop button > .dica{left:calc(100% + 10px);top:50%;transform:translateY(-50%)}
+.menu-pop button.dica-esq > .dica{left:auto;right:calc(100% + 10px)}
+html.pode-hover [data-dica]:hover > .dica,[data-dica]:focus-visible > .dica{display:block}
+.m.custom.open > .dica{display:none!important}
+.obs-nota{margin-top:14px;padding:10px 12px;border-radius:10px;background:#fbf1dc;border:1px solid #f0dcb2;color:#7a4f0e;font-size:14px;line-height:1.5}
+.btn-link{display:inline;padding:0;border:0;background:none;color:var(--accent-ink);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.btn-link:hover{color:var(--accent)}
+
 .toolbar{display:flex;align-items:center;gap:8px;padding:6px 12px;background:#edf2fa;border-bottom:1px solid #e0e3e7;font-size:13px;color:#3c4043;flex-wrap:wrap}
 .fx{font-family:var(--mono);font-style:italic;color:#5f6368}
 .cellref{min-width:56px;text-align:center;border:1px solid #dadce0;border-radius:4px;background:#fff;padding:1px 6px;font-family:var(--mono);font-size:12.5px}
@@ -133,6 +147,7 @@ table.grid td.sel{outline:2px solid #1a73e8;outline-offset:-2px}
 .sheet-tabs span.on{background:#fff;color:#188038;font-weight:600;border:1px solid #e0e0e0;border-bottom:2px solid #188038}
 
 .stack{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.wrap,.panel,.demo,.demo-body,.cols2,.cols-eq,.stack,.sheet,.side,.grid-wrap{min-width:0;max-width:100%}
 .cols2{display:grid;grid-template-columns:1.45fr 1fr;gap:20px;align-items:start}
 .cols-eq{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
 .side{border:1px solid var(--line);border-radius:14px;background:#fcfcfa;padding:18px}
@@ -374,15 +389,41 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
 
   var GS_ICON = '<span class="gs-icon"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 13H7v-2h6v2zm4-4H7V9h10v2z"/></svg></span>';
 
-  /* barra de menus estilo Google Sheets; itens: [{rotulo, acao}] */
-  function barraMenus(idMenu, itens) {
+  /* barra de menus estilo Google Sheets; itens: [{rotulo, acao, dica}] */
+  function dicaSpan(texto, id) {
+    return texto ? '<span class="dica" role="tooltip" id="' + id + '">' + esc(texto) + '</span>' : '';
+  }
+  function barraMenus(idMenu, itens, dicaMenu) {
+    var idBtn = 'dica-menu-' + idMenu.replace(/\s+/g, '-');
     return '<div class="menubar">' +
       ['Arquivo', 'Editar', 'Ver', 'Inserir', 'Formatar', 'Dados', 'Ferramentas', 'Extensões'].map(function (m) { return '<span class="m">' + m + '</span>'; }).join('') +
-      '<button type="button" class="m custom" data-abre-menu="' + idMenu + '" aria-haspopup="true" aria-expanded="false">' + esc(idMenu) + ' ▾</button>' +
+      '<button type="button" class="m custom" data-abre-menu="' + idMenu + '" aria-haspopup="true" aria-expanded="false"' +
+        (dicaMenu ? ' data-dica="1" aria-describedby="' + idBtn + '"' : '') + '>' + esc(idMenu) + ' ▾' + dicaSpan(dicaMenu, idBtn) + '</button>' +
       '<div class="menu-pop" id="menu-' + idMenu.replace(/\s+/g, '-') + '" role="menu">' +
-      itens.map(function (it, i) { return (it.sep ? '<div class="sep"></div>' : '') + '<button type="button" role="menuitem" data-menu-acao="' + esc(it.acao) + '">' + esc(it.rotulo) + '</button>'; }).join('') +
+      itens.map(function (it, i) {
+        var id = 'dica-' + it.acao;
+        return (it.sep ? '<div class="sep"></div>' : '') +
+          '<button type="button" role="menuitem" data-menu-acao="' + esc(it.acao) + '"' +
+          (it.dica ? ' data-dica="1" aria-describedby="' + id + '"' : '') + '>' +
+          esc(it.rotulo) + dicaSpan(it.dica, id) + '</button>';
+      }).join('') +
       '</div></div>';
   }
+
+  if (window.matchMedia('(hover: hover)').matches) document.documentElement.classList.add('pode-hover');
+  document.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'mouse' || e.pointerType === '') document.documentElement.classList.add('pode-hover');
+  });
+
+    document.addEventListener('pointerenter', function (e) {
+    var el = e.target.closest && e.target.closest('[data-dica]');
+    if (!el) return;
+    el.classList.remove('dica-esq', 'dica-cima');
+    var r = el.getBoundingClientRect();
+    if (el.closest('.menu-pop') && r.right + 290 > innerWidth) el.classList.add('dica-esq');
+    if (el.hasAttribute('data-abre-menu') && r.bottom + 90 > innerHeight) el.classList.add('dica-cima');
+  }, true);
+
   document.addEventListener('click', function (e) {
     var abre = e.target.closest('[data-abre-menu]');
     $all('.menu-pop.open').forEach(function (m) {
@@ -574,7 +615,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
      ===================================================================== */
   (function () {
     var ajuda = $('#ajuda-agenda-closer'), corpo = $('#corpo-agenda-closer');
-    ajuda.innerHTML = '<b>Como testar:</b> clique em uma linha da planilha para selecionar a lead. Depois abra o menu <b>Agenda closer ▾</b> e escolha uma opção, como você faria no Google Sheets.';
+    ajuda.innerHTML = '<b>Como testar:</b> a agenda já começa com alguns horários Livre. Clique em uma linha da planilha para selecionar a lead. Depois abra o menu <b>Agenda closer ▾</b> e escolha <b>Agendar closer call</b>. Passe o mouse (ou use Tab) sobre cada opção para ver o que ela faz.';
     var D1 = proximoDia(2, 1), D2 = proximoDia(4, 2);
     var HORAS = ['09:15', '10:15', '11:15', '14:15', '15:15', '16:15'];
     var estado, sel;
@@ -588,7 +629,13 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
           { forms: 104, nome: 'Lead Exemplo D', status: 'Contatado', obs: '' },
           { forms: 105, nome: 'Lead Exemplo E', status: '', obs: '' }
         ],
-        agenda: [] // {dia, hora, tipo:'Livre'|'Call', lead}
+        agenda: [ // alguns horários Livre já prontos; Criar horários Livre completa o restante
+          { dia: D1, hora: '09:15', tipo: 'Livre' },
+          { dia: D1, hora: '11:15', tipo: 'Livre' },
+          { dia: D1, hora: '14:15', tipo: 'Livre' },
+          { dia: D2, hora: '10:15', tipo: 'Livre' },
+          { dia: D2, hora: '15:15', tipo: 'Livre' }
+        ]
       };
     }
 
@@ -616,11 +663,11 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
         '<div class="cols2"><div class="sheet">' +
           '<div class="sheet-title">' + GS_ICON + '<span class="sheet-name">Controle de contatos (exemplo)</span></div>' +
           barraMenus('Agenda closer', [
-            { rotulo: 'Agendar closer call', acao: 'ag-agendar' },
-            { rotulo: 'Remarcar closer call', acao: 'ag-remarcar' },
-            { rotulo: 'Criar horários Livre', acao: 'ag-criar', sep: true },
-            { rotulo: 'Mensagens de confirmação', acao: 'ag-mensagens', sep: true }
-          ]) +
+            { rotulo: 'Agendar closer call', acao: 'ag-agendar', dica: 'Agenda a chamada com o closer no horário Livre escolhido, cria o convite com Google Meet e atualiza a planilha.' },
+            { rotulo: 'Remarcar closer call', acao: 'ag-remarcar', dica: 'Move a chamada já marcada para outro horário Livre, mantém o link do Meet e atualiza a planilha.' },
+            { rotulo: 'Criar horários Livre', acao: 'ag-criar', sep: true, dica: 'Cria novos horários livres de 30 minutos na agenda do closer.' },
+            { rotulo: 'Mensagens de confirmação', acao: 'ag-mensagens', sep: true, dica: 'Mostra as mensagens de lembrete prontas para copiar e enviar pelo WhatsApp.' }
+          ], 'Abre o menu para agendar, remarcar, criar horários Livre e preparar as mensagens de confirmação.') +
           '<div class="toolbar"><span class="cellref">' + (sel == null ? '' : 'C' + (sel + 3)) + '</span><span class="fx">fx</span><span>' + (sel == null ? '' : esc(estado.leads[sel].nome)) + '</span></div>' +
           '<div class="grid-wrap"><table class="grid"><thead><tr><th></th><th>B</th><th>C</th><th>I</th><th>K</th></tr></thead><tbody>' +
           '<tr class="head"><th class="rowh">2</th><td>Nº FORMS</td><td>NOME</td><td>STATUS</td><td>OBS (data/hora da call)</td></tr>' + linhas +
@@ -631,7 +678,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
         '<div class="log" id="log-agenda"></div>';
       log(ultimoLog);
     }
-    var ultimoLog = 'Selecione uma linha da planilha e abra o menu <b>Agenda closer ▾</b>.';
+    var ultimoLog = 'A agenda já tem alguns horários Livre. Selecione uma linha da planilha e abra o menu <b>Agenda closer ▾</b>.';
     function log(t) { ultimoLog = t; var l = $('#log-agenda'); if (l) l.innerHTML = t; }
 
     function livres() { return estado.agenda.filter(function (s) { return s.tipo === 'Livre'; }).sort(function (a, b) { return a.dia - b.dia || a.hora.localeCompare(b.hora); }); }
@@ -654,10 +701,12 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
         '<h3 id="dialog-title">' + (modo === 'agendar' ? 'Agendar closer call' : 'Remarcar closer call') + '</h3>' +
         '<p class="who">Lead: <b>' + esc(l.nome) + '</b> · Nº forms ' + l.forms + (modo === 'remarcar' ? ' · horário atual: <b>' + esc(l.obs) + '</b>' : '') + '</p>' +
         (lv.length ? '<p class="hint">Escolha um horário Livre:</p><div class="slots">' + opcoes + '</div>' : '<p class="hint">Não há horários Livre. Crie novos horários pelo menu.</p>') +
+        (modo === 'agendar' ? '<p class="obs-nota">Obs.: para criar mais horários, clique em <b>Agenda closer</b> e depois em <button type="button" class="btn-link" id="obs-criar-horarios">Criar horários Livre</button>.</p>' : '') +
         '<div class="dialog-actions"><button type="button" class="btn" data-fechar>Cancelar</button><button type="button" class="btn primary" id="conf-slot" disabled>' + (modo === 'agendar' ? 'Confirmar agendamento e enviar convite' : 'Confirmar remarcação') + '</button></div>'
       );
       var escolhido = null;
       $('#dialog-box').onclick = function (e) {
+        if (e.target.closest('#obs-criar-horarios')) { fecharDialogo(); criarHorarios(); return; }
         var b = e.target.closest('[data-slot]');
         if (b) {
           $all('.slot', $('#dialog-box')).forEach(function (x) { x.classList.remove('pick'); });
@@ -725,7 +774,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
       else if (acao === 'ag-remarcar' && precisaLinha()) dialogoHorarios('remarcar');
     });
 
-    function reiniciar() { estado = inicial(); sel = null; ultimoLog = 'Selecione uma linha da planilha e abra o menu <b>Agenda closer ▾</b>.'; render(); }
+    function reiniciar() { estado = inicial(); sel = null; ultimoLog = 'A agenda já tem alguns horários Livre. Selecione uma linha da planilha e abra o menu <b>Agenda closer ▾</b>.'; render(); }
     window.__demos = window.__demos || {};
     window.__demos['agenda-closer'] = reiniciar;
     reiniciar();
@@ -844,11 +893,11 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
         '<div class="stack"><div class="sheet">' +
           '<div class="sheet-title">' + GS_ICON + '<span class="sheet-name">Contratos da comunidade (exemplo)</span></div>' +
           barraMenus('Contratos', [
-            { rotulo: 'Padronizar endereços de todas as linhas', acao: 'ct-enderecos' },
-            { rotulo: 'Gerar contrato da linha selecionada', acao: 'ct-gerar-linha', sep: true },
-            { rotulo: 'Gerar contratos de todas as linhas sem contrato', acao: 'ct-gerar-todos' },
-            { rotulo: 'Enviar lote para assinatura (Autentique)', acao: 'ct-lote', sep: true }
-          ]) +
+            { rotulo: 'Padronizar endereços de todas as linhas', acao: 'ct-enderecos', dica: 'Padroniza os endereços com IA e confere o CEP. A linha fica amarela quando há divergência para revisar.' },
+            { rotulo: 'Gerar contrato da linha selecionada', acao: 'ct-gerar-linha', sep: true, dica: 'Gera o contrato da linha selecionada a partir do modelo e salva o link na planilha.' },
+            { rotulo: 'Gerar contratos de todas as linhas sem contrato', acao: 'ct-gerar-todos', dica: 'Gera, de uma vez, o contrato de todas as linhas que ainda não têm contrato.' },
+            { rotulo: 'Enviar lote para assinatura (Autentique)', acao: 'ct-lote', sep: true, dica: 'Envia os contratos gerados em lote para assinatura digital no Autentique.' }
+          ], 'Abre o menu para padronizar endereços, gerar contratos e enviar o lote para assinatura.') +
           '<div class="grid-wrap"><table class="grid"><thead><tr><th></th><th>A</th><th>F</th><th>G</th><th>H</th><th>I</th></tr></thead><tbody>' +
           '<tr class="head"><th class="rowh">1</th><td>NOME</td><td>ENDEREÇO</td><td>REVISÃO ENDEREÇO</td><td>CONTRATO</td><td>AUTENTIQUE</td></tr>' + linhas +
           '</tbody></table></div>' +
@@ -1189,11 +1238,11 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
       corpo.innerHTML =
         '<div class="sheet"><div class="sheet-title">' + GS_ICON + '<span class="sheet-name">Planilha de cadastros (exemplo)</span></div>' +
         barraMenus('Cadastros', [
-          { rotulo: 'Prévia da padronização de datas', acao: 'vt-previa' },
-          { rotulo: 'Aplicar padronização (com backup)', acao: 'vt-aplicar' },
-          { rotulo: 'Desfazer (restaurar backup)', acao: 'vt-desfazer' },
-          { rotulo: 'Renumerar e apontar telefones duplicados', acao: 'vt-dup', sep: true }
-        ]) +
+          { rotulo: 'Prévia da padronização de datas', acao: 'vt-previa', dica: 'Mostra como as datas ficarão no padrão DD/MM/AAAA, sem alterar nada ainda.' },
+          { rotulo: 'Aplicar padronização (com backup)', acao: 'vt-aplicar', dica: 'Aplica a padronização das datas e guarda um backup antes de alterar.' },
+          { rotulo: 'Desfazer (restaurar backup)', acao: 'vt-desfazer', dica: 'Volta as datas ao formato original, a partir do backup.' },
+          { rotulo: 'Renumerar e apontar telefones duplicados', acao: 'vt-dup', sep: true, dica: 'Renumera os cadastros em sequência e destaca os telefones duplicados.' }
+        ], 'Abre o menu para padronizar datas, aplicar com backup e apontar cadastros duplicados.') +
         '<div class="grid-wrap"><table class="grid"><thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead><tbody>' +
         '<tr class="head"><th class="rowh">1</th><td>Nº CADASTRO</td><td>CLIENTE</td><td>TELEFONE</td><td>DATA DO 1º CONTATO</td></tr>' + linhas + '</tbody></table></div>' +
         '<div class="sheet-tabs"><span class="on">Cadastros</span>' + (estado.backup ? '<span>Backup</span>' : '') + '</div></div>' +
